@@ -549,6 +549,7 @@ a { color: var(--blue); text-decoration: none; }
 
 .order-table .col-check { width: 48px; }
 .order-table .col-id { width: 168px; }
+.order-table .col-date { width: 160px; }
 .order-table .col-amount { width: 118px; }
 .order-table .col-status { width: 100px; }
 .order-table .col-ops { width: 176px; }
@@ -562,7 +563,7 @@ a { color: var(--blue); text-decoration: none; }
   text-align: right;
 }
 
-.order-table th:nth-child(4),
+.order-table th:nth-child(5),
 .record-table th:nth-child(3) {
   text-align: right;
 }

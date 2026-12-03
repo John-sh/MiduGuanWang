@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>订单与发票中心-蜜度Midu</title>
+  <meta name="description" content="蜜度控制台订单与发票中心：订单管理与发票管理。">
+  <link rel="icon" type="image/x-icon" href="https://www.midu.com/favicon.ico">
+  <link rel="stylesheet" href="./css/orders.css?v=20261203a">
+</head>
+<body>
+  <header class="console-header">
+    <a class="logo" href="https://www.midu.com/" aria-label="蜜度首页">
+      <span class="logo-mark">midu</span>
+      <span class="logo-cn">蜜度</span>
+    </a>
+    <div class="header-tools">
+      <a class="tool-btn" href="https://www.midu.com/" title="帮助中心" aria-label="帮助中心">
+        <svg viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v14l-3-2-4 2-4-2-3 2V6a2 2 0 0 1 2-2Z"/><path d="M9 9h6M9 13h4"/></svg>
+      </a>
+      <button type="button" class="tool-btn" title="产品导航" aria-label="产品导航">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+      </button>
+      <button type="button" class="header-avatar" title="测试" aria-label="当前账号">测</button>
+    </div>
+  </header>
+
+  <div class="console-page">
+    <h1 class="page-title">订单与发票中心</h1>
+
+    <div class="console-layout">
+      <aside class="side-nav-card">
+        <nav class="side-nav" aria-label="订单与发票中心导航">
+          <button type="button" class="nav-item" data-module="entity">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6M9 10h.01M15 10h.01"/></svg>
+            </span>
+            <span>绑定主体</span>
+            <em class="nav-status wait" id="navEntityStatus">未确认</em>
+          </button>
+          <button type="button" class="nav-item active" data-module="orders">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 7h10M7 12h10M7 17h6"/><rect x="4" y="3.5" width="16" height="17" rx="3"/></svg>
+            </span>
+            <span>订单管理</span>
+            <em id="navOrderBadge">13</em>
+          </button>
+          <button type="button" class="nav-item" data-module="invoice">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 8h10M7 12h6M7 16h8"/><path d="M6 3.5h12l2 3.2V20a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20V6.7Z"/></svg>
+            </span>
+            <span>发票管理</span>
+            <em id="navInvoiceBadge">3</em>
+          </button>
+        </nav>
+        <p class="side-hint">请先确认绑定主体。待支付可继续付款；已完成订单可申请电子发票。</p>
+      </aside>
+
+      <main class="console-main">
+        <section class="block hidden" id="entityModule">
+          <div class="block-head">
+            <h2>绑定主体</h2>
+            <span class="status wait" id="entityStatusTag">未确认</span>
+          </div>
+          <p class="entity-intro">请填写绑定主体信息。确认后将用于电子发票开具。企业/非企业单位请与证照保持一致。</p>
+          <form class="entity-form" id="entityForm">
+            <div class="entity-field">
+              <span>发票类型 <i>*</i></span>
+              <div class="entity-radios">
+                <label><input type="radio" name="invoiceKind" value="special"> 电子增值税专用发票</label>
+                <label><input type="radio" name="invoiceKind" value="normal" checked> 电子增值税普通发票</label>
+              </div>
+            </div>
+            <div class="entity-field" id="entityTypeRow">
+              <span>抬头类型 <i>*</i></span>
+              <div class="entity-radios">
+                <label><input type="radio" name="entityType" value="org" checked> 企业/非企业单位</label>
+                <label><input type="radio" name="entityType" value="personal"> 个人</label>
+              </div>
+            </div>
+            <div id="entitySelfServe">
+            <div class="entity-field entity-company-row">
+              <span id="entityCompanyLabel">发票抬头 <i>*</i></span>
+              <div class="entity-suggest-wrap">
+                <input id="entityCompany" type="text" maxlength="80" value="" placeholder="请输入发票抬头搜索并选择" autocomplete="off">
+                <div class="entity-dropdown" id="companyDropdown" hidden>
+                  <ul class="entity-suggest" id="companySuggest"></ul>
+                  <p class="entity-dropdown-foot">无匹配单位名称，请<button type="button" class="text-link" id="contactServiceLink">联系客服</button>获取发票。</p>
+                </div>
+              </div>
+            </div>
+            <div id="entityOrgFields">
+            <label class="entity-field" id="entityTaxRow">
+              <span id="entityTaxLabel">单位税号</span>
+              <input id="entityTax" type="text" maxlength="20" value="" placeholder="选填">
+            </label>
+            <label class="entity-field">
+              <span id="entityBankLabel">开户银行</span>
+              <input id="entityBank" type="text" maxlength="50" placeholder="选填">
+            </label>
+            <label class="entity-field">
+              <span id="entityAccountLabel">银行账号</span>
+              <input id="entityAccount" type="text" maxlength="30" placeholder="选填">
+            </label>
+            <label class="entity-field">
+              <span id="entityAddressLabel">注册地址</span>
+              <input id="entityAddress" type="text" maxlength="80" placeholder="选填">
+            </label>
+            <label class="entity-field">
+              <span id="entityPhoneLabel">注册电话</span>
+              <input id="entityPhone" type="text" maxlength="20" placeholder="选填">
+            </label>
+            </div>
+            <label class="entity-field">
+              <span>电子邮箱 <i>*</i></span>
+              <input id="entityEmail" type="email" maxlength="80" value="" placeholder="请输入电子发票接收邮箱">
+            </label>
+            <label class="entity-field">
+              <span>联系人姓名 <i>*</i></span>
+              <input id="entityContact" type="text" maxlength="20" value="" placeholder="请输入联系人姓名">
+            </label>
+            <label class="entity-field">
+              <span>备注</span>
+              <input id="entityRemark" type="text" maxlength="80" value="" placeholder="选填，备注内容将体现在发票上">
+            </label>
+            <div class="entity-actions">
+              <button type="button" class="btn-primary" id="confirmEntity">确认主体</button>
+            </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="block" id="ordersModule">
+          <div class="block-head">
+            <h2>订单管理</h2>
+          </div>
+          <div class="tabs" role="tablist" aria-label="订单状态">
+            <button type="button" class="tab active" data-order-filter="all">全部 <em id="countAll">13</em></button>
+            <button type="button" class="tab" data-order-filter="pending_pay">待支付 <em id="countPay">1</em></button>
+            <button type="button" class="tab" data-order-filter="completed">已完成 <em id="countDone">11</em></button>
+            <button type="button" class="tab" data-order-filter="cancelled">已取消 <em id="countCancel">1</em></button>
+          </div>
+          <div class="toolbar">
+            <p>已完成且未开票的订单可勾选，支持合并开一张发票。</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table order-table">
+              <colgroup>
+                <col class="col-check">
+                <col class="col-date">
+                <col class="col-id">
+                <col class="col-product">
+                <col class="col-amount">
+                <col class="col-status">
+                <col class="col-ops">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th class="select-col">
+                    <label class="check-all" id="selectAll" title="全选本页可开票订单"><span class="check"></span></label>
+                  </th>
+                  <th>下单时间</th>
+                  <th>订单编号</th>
+                  <th>产品</th>
+                  <th>订单金额</th>
+                  <th>订单状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="orderList"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <div class="batch-bar">
+              <span>已选 <b id="selectedCount">0</b> 笔</span>
+              <strong>¥<span id="selectedTotal">0.00</span></strong>
+              <button type="button" class="btn-primary" id="goInvoice" disabled>统一开票</button>
+            </div>
+            <nav class="pager" aria-label="订单分页">
+              <div class="pager-pages" id="orderPagerPages"></div>
+              <span class="pager-jump">跳至</span>
+              <input class="pager-input" id="orderPageJump" type="text" inputmode="numeric" maxlength="4" aria-label="页码">
+              <span class="pager-jump">页</span>
+              <button type="button" class="pager-ok" id="orderPageGo">确定</button>
+            </nav>
+          </div>
+        </section>
+
+        <section class="block hidden" id="invoiceModule">
+          <div class="block-head">
+            <h2>发票管理</h2>
+          </div>
+          <div id="recordsView">
+            <div class="subtabs" role="tablist" aria-label="发票状态">
+              <button type="button" class="subtab active" data-record-filter="all">全部</button>
+              <button type="button" class="subtab" data-record-filter="processing">开票中</button>
+              <button type="button" class="subtab" data-record-filter="issued">已开票</button>
+              <button type="button" class="subtab" data-record-filter="failed">开票失败</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table record-table">
+                <colgroup>
+                  <col class="col-info">
+                  <col class="col-time">
+                  <col class="col-amount">
+                  <col class="col-status">
+                  <col class="col-ops">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>发票信息</th>
+                    <th>申请时间</th>
+                    <th>订单金额</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="recordList"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="drawer-mask" id="drawerMask" hidden></div>
+
+  <aside class="drawer" id="orderDrawer" hidden>
+    <header class="drawer-head">
+      <h2>订单详情</h2>
+      <button type="button" class="icon-btn" data-close-drawer aria-label="关闭">×</button>
+    </header>
+    <div class="drawer-body" id="orderDrawerBody"></div>
+    <footer class="drawer-foot" id="orderDrawerFoot"></footer>
+  </aside>
+
+  <aside class="drawer" id="invoiceDrawer" hidden>
+    <header class="drawer-head">
+      <h2>发票详情</h2>
+      <button type="button" class="icon-btn" data-close-drawer aria-label="关闭">×</button>
+    </header>
+    <div class="drawer-body" id="invoiceDrawerBody"></div>
+    <footer class="drawer-foot" id="invoiceDrawerFoot"></footer>
+  </aside>
+
+  <div class="modal" id="invoiceFormModal" hidden>
+    <div class="modal-mask" data-close-modal></div>
+    <div class="modal-card form-card" role="dialog" aria-modal="true" aria-labelledby="invoiceFormTitle">
+      <header class="modal-head">
+        <h3 id="invoiceFormTitle">填写开票信息</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="关闭">×</button>
+      </header>
+      <div class="form-grid">
+        <p class="entity-needed hidden" id="entityNeededTip">
+          暂无已确认的绑定主体，请先完成主体确认后再申请开票。
+          <button type="button" class="text-link" id="goConfirmEntity">去绑定主体</button>
+        </p>
+        <div class="form-block">
+          <h4>发票抬头</h4>
+          <label class="form-row">
+            <span>选择抬头 <i>*</i></span>
+            <select id="invoiceTitleSelect" aria-label="选择已确认的发票抬头"></select>
+          </label>
+          <label class="form-row" id="invoiceTaxRow">
+            <span id="invoiceTaxLabel">单位税号</span>
+            <b id="invoiceTaxText"></b>
+          </label>
+          <label class="form-row">
+            <span>电子邮箱</span>
+            <b id="invoiceEmailText"></b>
+          </label>
+          <label class="form-row" id="invoiceContactRow">
+            <span>联系人姓名</span>
+            <b id="invoiceContactText"></b>
+          </label>
+          <div id="invoiceEntityExtras"></div>
+          <label class="form-row"><span>发票格式</span><b>PDF 电子发票</b></label>
+          <label class="form-row"><span>发票内容</span><b>*信息技术服务*平台服务费</b></label>
+          <label class="form-row">
+            <span>开票订单</span>
+            <b id="invoiceOrderText"></b>
+          </label>
+          <label class="form-row">
+            <span>备注</span>
+            <input id="remark" type="text" maxlength="80" placeholder="选填，备注内容将体现在发票上">
+          </label>
+          <div class="form-row amount-row">
+            <span>发票金额</span>
+            <strong>¥<em id="formTotal">0.00</em></strong>
+          </div>
+        </div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn-ghost" data-close-modal>取消</button>
+        <button type="button" class="btn-primary" id="submitInvoice">提交开票</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-mask" data-close-modal></div>
+    <div class="modal-card confirm-card" role="dialog" aria-modal="true">
+      <h3 id="confirmTitle">确认开票信息</h3>
+      <div class="confirm-box" id="confirmBody"></div>
+      <footer class="modal-foot">
+        <button type="button" class="btn-ghost" data-close-modal>返回修改</button>
+        <button type="button" class="btn-primary" id="confirmSubmit">确认提交</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal" id="wecomModal" hidden>
+    <div class="modal-mask" data-close-modal></div>
+    <div class="modal-card wecom-card" role="dialog" aria-modal="true" aria-labelledby="wecomModalTitle">
+      <header class="modal-head">
+        <h3 id="wecomModalTitle">蜜度官方客服企微</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="关闭">×</button>
+      </header>
+      <div class="wecom-body">
+        <div class="wecom-qr">
+          <img src="./assets/images/qiyeweixin.png" width="200" height="200" alt="官方客服企微二维码">
+        </div>
+        <p class="wecom-tip">微信扫码添加客服，沟通获取发票</p>
+        <p class="wecom-phone">客服热线：<a href="tel:4006007505">400-600-7505</a></p>
+        <p class="wecom-hours">在线时间：工作日 9:00-18:00</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="payModal" hidden>
+    <div class="modal-mask" data-close-modal></div>
+    <div class="modal-card pay-card" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+      <header class="modal-head">
+        <h3 id="payModalTitle">订单支付</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="关闭">×</button>
+      </header>
+      <div class="pay-body">
+        <div class="pay-order">
+          <div class="pay-order-row"><span>订单编号</span><b id="payOrderId">—</b></div>
+          <div class="pay-order-row"><span>产品</span><b id="payOrderProduct">—</b></div>
+          <div class="pay-order-row"><span>应付金额</span><strong>¥<em id="payOrderAmount">0.00</em></strong></div>
+        </div>
+        <p class="pay-label">选择支付方式</p>
+        <div class="pay-methods" role="radiogroup" aria-label="支付方式">
+          <label class="pay-method">
+            <input type="radio" name="payMethod" value="alipay" checked>
+            <span class="pay-icon alipay" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8.2 4.2c-2.4 0-4.1 1.3-4.1 3.1 0 2 1.9 2.7 3.3 3.1l.1.1c1.3.4 1.7.7 1.7 1.3 0 .7-.7 1.2-1.8 1.2-1.1 0-1.9-.4-2.5-.9l-.8 1.6c.8.6 2 1 3.4 1 2.6 0 4.3-1.4 4.3-3.3 0-1.9-1.6-2.7-3.2-3.2-.9-.3-1.7-.5-1.7-1.1 0-.5.6-1 1.5-1 .8 0 1.5.3 2 .7l.8-1.6c-.7-.5-1.7-.8-2.9-.8Zm5.3.4h-2.2l-1.8 8h2.2l1.8-8Z"/></svg>
+            </span>
+            <span>支付宝</span>
+          </label>
+          <label class="pay-method">
+            <input type="radio" name="payMethod" value="wechat">
+            <span class="pay-icon wechat" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9.4 5.2c-3.8 0-6.8 2.5-6.8 5.6 0 1.8 1 3.4 2.6 4.4L4.8 17l2.4-1.3c.7.2 1.4.3 2.2.3.2 0 .4 0 .6-.1-.2-.5-.3-1-.3-1.6 0-2.9 2.8-5.2 6.2-5.2.1 0 .3 0 .4.1C15.7 7 12.8 5.2 9.4 5.2Zm-1.7 3.1a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm3.6 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm4.5.9c-3 0-5.4 2-5.4 4.5s2.4 4.5 5.4 4.5c.6 0 1.2-.1 1.7-.3L19.2 19l-.5-1.6c1.2-.8 2-2 2-3.4 0-2.5-2.4-4.5-5.4-4.5Zm-1.8 2.6a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Zm3.5 0a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Z"/></svg>
+            </span>
+            <span>微信支付</span>
+          </label>
+        </div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn-ghost" data-close-modal>取消</button>
+        <button type="button" class="btn-primary" id="confirmPay">确认支付</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+  <script src="./js/orders.js?v=20261203a"></script>
+</body>
+</html>
