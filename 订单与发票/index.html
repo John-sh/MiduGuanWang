@@ -6,7 +6,7 @@
   <title>订单与发票中心-蜜度Midu</title>
   <meta name="description" content="蜜度控制台订单与发票中心：订单管理与发票管理。">
   <link rel="icon" type="image/x-icon" href="https://www.midu.com/favicon.ico">
-  <link rel="stylesheet" href="./css/orders.css?v=20260910a">
+  <link rel="stylesheet" href="./css/orders.css?v=20261203a">
 </head>
 <body>
   <header class="console-header">
@@ -62,35 +62,36 @@
             <h2>绑定主体</h2>
             <span class="status wait" id="entityStatusTag">未确认</span>
           </div>
-          <p class="entity-intro">请填写绑定主体信息。确认后将用于电子发票开具。企业单位请与营业执照保持一致。</p>
+          <p class="entity-intro">请填写绑定主体信息。确认后将用于电子发票开具。企业/非企业单位请与证照保持一致。</p>
           <form class="entity-form" id="entityForm">
             <div class="entity-field">
               <span>发票类型 <i>*</i></span>
               <div class="entity-radios">
-                <label><input type="radio" name="invoiceKind" value="special"> 专用电子发票</label>
-                <label><input type="radio" name="invoiceKind" value="normal" checked> 普通电子发票</label>
+                <label><input type="radio" name="invoiceKind" value="special"> 电子增值税专用发票</label>
+                <label><input type="radio" name="invoiceKind" value="normal" checked> 电子增值税普通发票</label>
               </div>
             </div>
-            <div class="entity-field">
+            <div class="entity-field" id="entityTypeRow">
               <span>抬头类型 <i>*</i></span>
               <div class="entity-radios">
-                <label><input type="radio" name="entityType" value="enterprise" checked> 企业单位</label>
-                <label><input type="radio" name="entityType" value="nonenterprise"> 非企业单位</label>
+                <label><input type="radio" name="entityType" value="org" checked> 企业/非企业单位</label>
+                <label><input type="radio" name="entityType" value="personal"> 个人</label>
               </div>
             </div>
             <div id="entitySelfServe">
             <div class="entity-field entity-company-row">
-              <span id="entityCompanyLabel">公司名称 <i>*</i></span>
+              <span id="entityCompanyLabel">发票抬头 <i>*</i></span>
               <div class="entity-suggest-wrap">
-                <input id="entityCompany" type="text" maxlength="80" value="" placeholder="请输入公司名称搜索并选择" autocomplete="off">
+                <input id="entityCompany" type="text" maxlength="80" value="" placeholder="请输入发票抬头搜索并选择" autocomplete="off">
                 <div class="entity-dropdown" id="companyDropdown" hidden>
                   <ul class="entity-suggest" id="companySuggest"></ul>
                   <p class="entity-dropdown-foot">无匹配单位名称，请<button type="button" class="text-link" id="contactServiceLink">联系客服</button>获取发票。</p>
                 </div>
               </div>
             </div>
+            <div id="entityOrgFields">
             <label class="entity-field" id="entityTaxRow">
-              <span id="entityTaxLabel">公司税号</span>
+              <span id="entityTaxLabel">单位税号</span>
               <input id="entityTax" type="text" maxlength="20" value="" placeholder="选填">
             </label>
             <label class="entity-field">
@@ -109,9 +110,14 @@
               <span id="entityPhoneLabel">注册电话</span>
               <input id="entityPhone" type="text" maxlength="20" placeholder="选填">
             </label>
+            </div>
             <label class="entity-field">
               <span>电子邮箱 <i>*</i></span>
               <input id="entityEmail" type="email" maxlength="80" value="" placeholder="请输入电子发票接收邮箱">
+            </label>
+            <label class="entity-field">
+              <span>联系人姓名 <i>*</i></span>
+              <input id="entityContact" type="text" maxlength="20" value="" placeholder="请输入联系人姓名">
             </label>
             <label class="entity-field">
               <span>备注</span>
@@ -141,6 +147,7 @@
             <table class="data-table order-table">
               <colgroup>
                 <col class="col-check">
+                <col class="col-date">
                 <col class="col-id">
                 <col class="col-product">
                 <col class="col-amount">
@@ -152,6 +159,7 @@
                   <th class="select-col">
                     <label class="check-all" id="selectAll" title="全选本页可开票订单"><span class="check"></span></label>
                   </th>
+                  <th>下单时间</th>
                   <th>订单编号</th>
                   <th>产品</th>
                   <th>订单金额</th>
@@ -255,12 +263,16 @@
             <select id="invoiceTitleSelect" aria-label="选择已确认的发票抬头"></select>
           </label>
           <label class="form-row" id="invoiceTaxRow">
-            <span id="invoiceTaxLabel">公司税号</span>
+            <span id="invoiceTaxLabel">单位税号</span>
             <b id="invoiceTaxText"></b>
           </label>
           <label class="form-row">
             <span>电子邮箱</span>
             <b id="invoiceEmailText"></b>
+          </label>
+          <label class="form-row" id="invoiceContactRow">
+            <span>联系人姓名</span>
+            <b id="invoiceContactText"></b>
           </label>
           <div id="invoiceEntityExtras"></div>
           <label class="form-row"><span>发票格式</span><b>PDF 电子发票</b></label>
@@ -355,6 +367,6 @@
   </div>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script src="./js/orders.js?v=20260910a"></script>
+  <script src="./js/orders.js?v=20261203a"></script>
 </body>
 </html>

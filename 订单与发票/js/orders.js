@@ -36,7 +36,7 @@ const state = {
 const entity = {
   confirmed: false,
   invoiceKind: "normal",
-  type: "enterprise",
+  type: "org",
   company: "",
   tax: "",
   bank: "",
@@ -44,6 +44,7 @@ const entity = {
   address: "",
   phone: "",
   email: "",
+  contact: "",
   remark: "",
 };
 
@@ -244,6 +245,7 @@ function renderOrders() {
           return `
       <tr class="order-card${checked ? " row-selected" : ""}" data-order-id="${o.id}">
         <td class="select-cell${eligible ? "" : " off"}"${eligible ? ` data-select="${o.id}"` : ""}><span class="check"></span></td>
+        <td class="time-cell">${escapeHtml(o.date)}</td>
         <td class="num-cell">${o.id}</td>
         <td class="product-cell">${o.product}</td>
         <td class="amount">¥${money(o.amount)}</td>
@@ -252,7 +254,7 @@ function renderOrders() {
       </tr>`;
         })
         .join("")
-    : `<tr><td colspan="6" class="empty">暂无相关订单</td></tr>`;
+    : `<tr><td colspan="7" class="empty">暂无相关订单</td></tr>`;
   renderOrderPager();
   updateSelection();
 }
@@ -348,8 +350,8 @@ function syncEntityStatus() {
 function readEntityForm() {
   const typeEl = document.querySelector('input[name="entityType"]:checked');
   const kindEl = document.querySelector('input[name="invoiceKind"]:checked');
-  const type = typeEl ? typeEl.value : "enterprise";
   const invoiceKind = kindEl ? kindEl.value : "normal";
+  const type = invoiceKind === "special" ? "org" : typeEl ? typeEl.value : "org";
   return {
     invoiceKind,
     type,
@@ -360,36 +362,46 @@ function readEntityForm() {
     address: $("entityAddress").value.trim(),
     phone: $("entityPhone").value.trim(),
     email: $("entityEmail").value.trim(),
+    contact: $("entityContact").value.trim(),
     remark: $("entityRemark").value.trim(),
   };
 }
 
-function isEnterprise(type) {
-  return (type || entity.type) === "enterprise";
+function isPersonal(type) {
+  return (type || entity.type) === "personal";
 }
 
 function titleLabel(type) {
-  return isEnterprise(type) ? "公司名称" : "发票抬头";
+  return isPersonal(type) ? "抬头名称" : "发票抬头";
 }
 
-function taxLabel(type) {
-  return isEnterprise(type) ? "公司税号" : "单位税号";
+function taxLabel() {
+  return "单位税号";
+}
+
+function typeLabel(type) {
+  return isPersonal(type) ? "个人" : "企业/非企业单位";
 }
 
 function invoiceKindLabel(kind) {
-  return kind === "special" ? "专用电子发票" : "普通电子发票";
+  return kind === "special" ? "电子增值税专用发票" : "电子增值税普通发票";
 }
 
 function syncEntityTypeUI() {
+  const kindEl = document.querySelector('input[name="invoiceKind"]:checked');
+  const special = kindEl && kindEl.value === "special";
+  if (special) {
+    const orgRadio = document.querySelector('input[name="entityType"][value="org"]');
+    if (orgRadio) orgRadio.checked = true;
+  }
   const data = readEntityForm();
-  const invoiceKind = data.invoiceKind;
-  const nameText = titleLabel(data.type);
-  const taxText = taxLabel(data.type);
-  $("entityCompanyLabel").innerHTML = `${nameText} <i>*</i>`;
-  $("entityCompany").placeholder = isEnterprise(data.type) ? "请输入公司名称搜索并选择" : "请输入发票抬头搜索并选择";
-  $("entityTaxRow").classList.remove("hidden");
-  const special = invoiceKind === "special";
-  $("entityTaxLabel").innerHTML = special ? `${taxText} <i>*</i>` : taxText;
+  const personal = isPersonal(data.type);
+  $("entityTypeRow").classList.toggle("hidden", special);
+  $("entityCompanyLabel").innerHTML = `${titleLabel(data.type)} <i>*</i>`;
+  $("entityCompany").placeholder = personal ? "请输入抬头名称" : "请输入发票抬头搜索并选择";
+  $("entityOrgFields").classList.toggle("hidden", personal);
+  if (personal) hideCompanyDropdown();
+  $("entityTaxLabel").innerHTML = special ? `${taxLabel()} <i>*</i>` : taxLabel();
   $("entityTax").placeholder = special ? "请输入统一社会信用代码" : "选填";
   [
     ["entityBankLabel", "开户银行", "entityBank", "请输入开户银行"],
@@ -444,6 +456,10 @@ function showCompanyDropdown(list) {
 }
 
 function onCompanyQuery() {
+  if (isPersonal(readEntityForm().type)) {
+    hideCompanyDropdown();
+    return;
+  }
   const keyword = $("entityCompany").value.trim();
   if (!keyword) {
     hideCompanyDropdown();
@@ -455,21 +471,31 @@ function onCompanyQuery() {
 function confirmEntity() {
   const data = readEntityForm();
   if (!data.invoiceKind) return toast("请选择发票类型");
-  if (!data.company) return toast(`请填写${titleLabel(data.type)}`);
-  if (!isCompanyMatched(data.company)) {
-    onCompanyQuery();
-    return toast("无匹配单位名称，请联系客服获取发票");
-  }
-  if (data.invoiceKind === "special" || data.tax) {
-    if (!/^[A-Z0-9]{15,20}$/.test(data.tax)) return toast(`请填写正确的${taxLabel(data.type)}`);
-  }
-  if (data.invoiceKind === "special") {
-    if (!data.bank) return toast("请填写开户银行");
-    if (!data.account) return toast("请填写银行账号");
-    if (!data.address) return toast("请填写注册地址");
-    if (!data.phone) return toast("请填写注册电话");
+  if (isPersonal(data.type)) {
+    if (!data.company) return toast("请填写抬头名称");
+    data.tax = "";
+    data.bank = "";
+    data.account = "";
+    data.address = "";
+    data.phone = "";
+  } else {
+    if (!data.company) return toast("请填写发票抬头");
+    if (!isCompanyMatched(data.company)) {
+      onCompanyQuery();
+      return toast("无匹配单位名称，请联系客服获取发票");
+    }
+    if (data.invoiceKind === "special" || data.tax) {
+      if (!/^[A-Z0-9]{15,20}$/.test(data.tax)) return toast("请填写正确的单位税号");
+    }
+    if (data.invoiceKind === "special") {
+      if (!data.bank) return toast("请填写开户银行");
+      if (!data.account) return toast("请填写银行账号");
+      if (!data.address) return toast("请填写注册地址");
+      if (!data.phone) return toast("请填写注册电话");
+    }
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return toast("请输入正确的电子邮箱");
+  if (!data.contact) return toast("请填写联系人姓名");
   Object.assign(entity, data, { confirmed: true });
   syncEntityStatus();
   toast("绑定主体已确认");
@@ -496,13 +522,15 @@ function fillInvoiceFromEntity() {
 function applySelectedInvoiceTitle() {
   const selected = $("invoiceTitleSelect").value === "confirmed" && entity.confirmed;
   const showTax = selected && Boolean(entity.tax);
-  $("invoiceTaxLabel").textContent = taxLabel(entity.type);
+  $("invoiceTaxLabel").textContent = taxLabel();
   $("invoiceTaxRow").classList.toggle("hidden", !showTax);
   $("invoiceTaxText").textContent = showTax ? entity.tax : "";
   $("invoiceEmailText").textContent = selected ? entity.email : "";
+  $("invoiceContactText").textContent = selected ? entity.contact : "";
+  $("invoiceContactRow").classList.toggle("hidden", !selected || !entity.contact);
   const extras = [
     ["发票类型", selected ? invoiceKindLabel(entity.invoiceKind) : ""],
-    ["抬头类型", selected ? (isEnterprise(entity.type) ? "企业单位" : "非企业单位") : ""],
+    ["抬头类型", selected && entity.invoiceKind !== "special" ? typeLabel(entity.type) : ""],
     ["开户银行", entity.bank],
     ["银行账号", entity.account],
     ["注册地址", entity.address],
@@ -597,8 +625,9 @@ function openInvoiceDetail(id) {
     <section class="info-card">
       <div class="info-row"><span>发票编号</span><b>${escapeHtml(r.invoiceNo)}</b></div>
       <div class="info-row"><span>发票类型</span><b>${invoiceKindLabel(r.invoiceKind)}</b></div>
+      ${r.invoiceKind === "special" ? "" : `<div class="info-row"><span>抬头类型</span><b>${typeLabel(r.type)}</b></div>`}
       <div class="info-row"><span>${titleLabel(r.type)}</span><b>${escapeHtml(r.company)}</b></div>
-      ${r.tax ? `<div class="info-row"><span>${taxLabel(r.type)}</span><b>${escapeHtml(r.tax)}</b></div>` : ""}
+      ${r.tax ? `<div class="info-row"><span>${taxLabel()}</span><b>${escapeHtml(r.tax)}</b></div>` : ""}
       <div class="info-row"><span>发票内容</span><b>${escapeHtml(r.content)}</b></div>
       ${r.remark ? `<div class="info-row"><span>备注</span><b>${escapeHtml(r.remark)}</b></div>` : ""}
       <div class="info-row"><span>发票格式</span><b>PDF</b></div>
@@ -607,6 +636,7 @@ function openInvoiceDetail(id) {
     <div class="section-title">接收方式</div>
     <section class="info-card">
       <div class="info-row"><span>电子邮箱</span><b>${r.email}</b></div>
+      ${r.contact ? `<div class="info-row"><span>联系人姓名</span><b>${escapeHtml(r.contact)}</b></div>` : ""}
       <div class="info-row"><span>发送状态</span><span class="status ${mail.cls}">${mail.text}</span></div>
     </section>
   `;
@@ -703,20 +733,23 @@ function submitInvoice() {
   const company = entity.company;
   const tax = entity.tax;
   const email = entity.email;
+  const contact = entity.contact;
   if (!email) return toast("请先在绑定主体中填写电子邮箱");
+  if (!contact) return toast("请先在绑定主体中填写联系人姓名");
   const selected = selectedEligible();
   const total = selected.reduce((s, o) => s + o.amount, 0);
   const remark = $("remark").value.trim() || entity.remark;
   $("confirmBody").innerHTML = `
     <div class="info-row"><span>发票类型</span><b>${invoiceKindLabel(entity.invoiceKind)}</b></div>
-    <div class="info-row"><span>抬头类型</span><b>${isEnterprise(entity.type) ? "企业单位" : "非企业单位"}</b></div>
+    ${entity.invoiceKind === "special" ? "" : `<div class="info-row"><span>抬头类型</span><b>${typeLabel(entity.type)}</b></div>`}
     <div class="info-row"><span>${titleLabel(entity.type)}</span><b>${escapeHtml(company)}</b></div>
-    ${tax ? `<div class="info-row"><span>${taxLabel(entity.type)}</span><b>${escapeHtml(tax)}</b></div>` : ""}
+    ${tax ? `<div class="info-row"><span>${taxLabel()}</span><b>${escapeHtml(tax)}</b></div>` : ""}
     <div class="info-row"><span>发票内容</span><b>*信息技术服务*平台服务费</b></div>
     <div class="info-row"><span>开票订单</span><b>${escapeHtml(invoiceOrderSummary(selected))}</b></div>
     ${remark ? `<div class="info-row"><span>备注</span><b>${escapeHtml(remark)}</b></div>` : ""}
     <div class="info-row"><span>发票金额</span><b>¥${money(total)}</b></div>
     <div class="info-row"><span>电子邮箱</span><b>${escapeHtml(email)}</b></div>
+    <div class="info-row"><span>联系人姓名</span><b>${escapeHtml(contact)}</b></div>
   `;
   $("confirmModal").hidden = false;
 }
@@ -736,6 +769,7 @@ function finishSubmit() {
     type: entity.type,
     content: "*信息技术服务*平台服务费",
     email: entity.email,
+    contact: entity.contact,
     emailStatus: "待发送",
     invoiceNo: "—",
     invoiceKind: entity.invoiceKind,
@@ -877,12 +911,15 @@ $("entityForm").addEventListener("submit", (e) => {
   e.preventDefault();
   confirmEntity();
 });
-["entityCompany", "entityTax", "entityBank", "entityAccount", "entityAddress", "entityPhone", "entityEmail", "entityRemark"].forEach((id) => {
+["entityCompany", "entityTax", "entityBank", "entityAccount", "entityAddress", "entityPhone", "entityEmail", "entityContact", "entityRemark"].forEach((id) => {
   $(id).addEventListener("input", () => {
     if (id === "entityCompany") {
       companyPicked = false;
-      onCompanyQuery();
-      applyMatchedCompanyTax($("entityCompany").value);
+      if (isPersonal(readEntityForm().type)) hideCompanyDropdown();
+      else {
+        onCompanyQuery();
+        applyMatchedCompanyTax($("entityCompany").value);
+      }
     }
     if (!entity.confirmed) return;
     entity.confirmed = false;
