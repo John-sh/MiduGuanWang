@@ -36,7 +36,7 @@ const state = {
 const entity = {
   confirmed: false,
   invoiceKind: "normal",
-  type: "org",
+  type: "enterprise",
   company: "",
   tax: "",
   bank: "",
@@ -350,8 +350,9 @@ function syncEntityStatus() {
 function readEntityForm() {
   const typeEl = document.querySelector('input[name="entityType"]:checked');
   const kindEl = document.querySelector('input[name="invoiceKind"]:checked');
-  const invoiceKind = kindEl ? kindEl.value : "normal";
-  const type = invoiceKind === "special" ? "org" : typeEl ? typeEl.value : "org";
+  const type = typeEl ? typeEl.value : "enterprise";
+  let invoiceKind = kindEl ? kindEl.value : "normal";
+  if (type !== "enterprise") invoiceKind = "normal";
   return {
     invoiceKind,
     type,
@@ -380,7 +381,9 @@ function taxLabel() {
 }
 
 function typeLabel(type) {
-  return isPersonal(type) ? "个人" : "企业/非企业单位";
+  if (type === "personal") return "个人";
+  if (type === "nonorg") return "非企业单位";
+  return "企业单位";
 }
 
 function invoiceKindLabel(kind) {
@@ -388,15 +391,25 @@ function invoiceKindLabel(kind) {
 }
 
 function syncEntityTypeUI() {
-  const kindEl = document.querySelector('input[name="invoiceKind"]:checked');
-  const special = kindEl && kindEl.value === "special";
-  if (special) {
-    const orgRadio = document.querySelector('input[name="entityType"][value="org"]');
-    if (orgRadio) orgRadio.checked = true;
+  const typeEl = document.querySelector('input[name="entityType"]:checked');
+  const type = typeEl ? typeEl.value : "enterprise";
+  const specialRadio = document.querySelector('input[name="invoiceKind"][value="special"]');
+  const normalRadio = document.querySelector('input[name="invoiceKind"][value="normal"]');
+  const allowSpecial = type === "enterprise";
+  if (specialRadio) {
+    const specialLabel = $("invoiceKindSpecial");
+    if (specialLabel) specialLabel.classList.toggle("hidden", !allowSpecial);
+    specialRadio.disabled = !allowSpecial;
+    if (!allowSpecial && specialRadio.checked && normalRadio) {
+      specialRadio.checked = false;
+      normalRadio.checked = true;
+    }
   }
+  const kindEl = document.querySelector('input[name="invoiceKind"]:checked');
+  const special = allowSpecial && kindEl && kindEl.value === "special";
   const data = readEntityForm();
   const personal = isPersonal(data.type);
-  $("entityTypeRow").classList.toggle("hidden", special);
+  $("entityTypeRow").classList.remove("hidden");
   $("entityCompanyLabel").innerHTML = `${titleLabel(data.type)} <i>*</i>`;
   $("entityCompany").placeholder = personal ? "请输入抬头名称" : "请输入发票抬头搜索并选择";
   $("entityOrgFields").classList.toggle("hidden", personal);
@@ -530,7 +543,7 @@ function applySelectedInvoiceTitle() {
   $("invoiceContactRow").classList.toggle("hidden", !selected || !entity.contact);
   const extras = [
     ["发票类型", selected ? invoiceKindLabel(entity.invoiceKind) : ""],
-    ["抬头类型", selected && entity.invoiceKind !== "special" ? typeLabel(entity.type) : ""],
+    ["抬头类型", selected ? typeLabel(entity.type) : ""],
     ["开户银行", entity.bank],
     ["银行账号", entity.account],
     ["注册地址", entity.address],
@@ -625,7 +638,7 @@ function openInvoiceDetail(id) {
     <section class="info-card">
       <div class="info-row"><span>发票编号</span><b>${escapeHtml(r.invoiceNo)}</b></div>
       <div class="info-row"><span>发票类型</span><b>${invoiceKindLabel(r.invoiceKind)}</b></div>
-      ${r.invoiceKind === "special" ? "" : `<div class="info-row"><span>抬头类型</span><b>${typeLabel(r.type)}</b></div>`}
+      <div class="info-row"><span>抬头类型</span><b>${typeLabel(r.type)}</b></div>
       <div class="info-row"><span>${titleLabel(r.type)}</span><b>${escapeHtml(r.company)}</b></div>
       ${r.tax ? `<div class="info-row"><span>${taxLabel()}</span><b>${escapeHtml(r.tax)}</b></div>` : ""}
       <div class="info-row"><span>发票内容</span><b>${escapeHtml(r.content)}</b></div>
@@ -741,7 +754,7 @@ function submitInvoice() {
   const remark = $("remark").value.trim() || entity.remark;
   $("confirmBody").innerHTML = `
     <div class="info-row"><span>发票类型</span><b>${invoiceKindLabel(entity.invoiceKind)}</b></div>
-    ${entity.invoiceKind === "special" ? "" : `<div class="info-row"><span>抬头类型</span><b>${typeLabel(entity.type)}</b></div>`}
+    <div class="info-row"><span>抬头类型</span><b>${typeLabel(entity.type)}</b></div>
     <div class="info-row"><span>${titleLabel(entity.type)}</span><b>${escapeHtml(company)}</b></div>
     ${tax ? `<div class="info-row"><span>${taxLabel()}</span><b>${escapeHtml(tax)}</b></div>` : ""}
     <div class="info-row"><span>发票内容</span><b>*信息技术服务*平台服务费</b></div>
@@ -934,6 +947,11 @@ $("contactServiceLink").addEventListener("click", (e) => {
   e.stopPropagation();
   openWecomModal();
 });
+$("floatServiceQr").addEventListener("click", openWecomModal);
+$("floatHotline").addEventListener("click", () => toast("客服热线：400-600-7505"));
+$("floatOnline").addEventListener("click", () => toast("请通过官方客服进行在线咨询"));
+$("floatFeedback").addEventListener("click", () => toast("问题反馈"));
+$("floatTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 $("companySuggest").addEventListener("click", (e) => {
   const li = e.target.closest("li");
   if (!li) return;
@@ -972,4 +990,6 @@ document.addEventListener("click", (e) => {
 });
 
 syncEntityStatus();
+var startModule=new URLSearchParams(location.search).get("module");
+if(startModule==="invoice"||startModule==="orders"||startModule==="entity") setModule(startModule);
 refresh();
