@@ -286,12 +286,16 @@
       width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px;
     }
     .boss-table {
-      border-collapse: collapse; font-size: 13px; min-width: 2440px; width: 100%; table-layout: fixed;
+      border-collapse: collapse; font-size: 13px; min-width: 2760px; width: 100%; table-layout: fixed;
     }
     .boss-table th {
       background: #fafafa; color: var(--text); font-weight: 500;
       padding: 10px 12px; white-space: nowrap; border-bottom: 1px solid var(--line); text-align: left; font-size: 13px;
     }
+    .boss-table th.sortable { cursor: pointer; user-select: none; }
+    .boss-table th.sortable:hover { color: var(--primary); }
+    .sort-mark { margin-left: 4px; color: #c0c4cc; font-size: 12px; }
+    .sort-mark.asc, .sort-mark.desc { color: var(--primary); }
     .boss-table td {
       padding: 10px 12px; border-bottom: 1px solid #f0f2f5; background: #fff;
       white-space: nowrap; vertical-align: middle; font-size: 13px;
@@ -351,6 +355,7 @@
     .col-stage, .col-result { width: 130px; }
     .col-remain { width: 188px; }
     .col-first { width: 168px; }
+    .col-time { width: 156px; }
     .time-text { white-space: nowrap; }
     .col-sat { width: 70px; } .col-action { width: 220px; }
     .boss-table a { color: var(--primary); }
@@ -2056,6 +2061,14 @@
                   <el-option label="不满意" value="red"></el-option>
                 </el-select>
               </div>
+              <div class="filter-item">
+                <label>工单提交时间</label>
+                <el-date-picker v-model="query.submitRange" type="daterange" size="small" value-format="yyyy-MM-dd" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:240px"></el-date-picker>
+              </div>
+              <div class="filter-item">
+                <label>最新处理时间</label>
+                <el-date-picker v-model="query.handleRange" type="daterange" size="small" value-format="yyyy-MM-dd" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:240px"></el-date-picker>
+              </div>
               <div class="filter-actions">
                 <el-button size="small" @click="resetQuery">重置</el-button>
                 <el-button type="primary" size="small" @click="doQuery">查询</el-button>
@@ -2098,6 +2111,8 @@
                   <th class="col-cat">问题大类</th>
                   <th class="col-risk">风险等级</th>
                   <th class="col-stage">反馈阶段</th>
+                  <th class="col-time sortable" @click="toggleListSort('submit')">工单提交时间<span class="sort-mark" :class="listSort.key==='submit' ? listSort.order : ''">{{ listSort.key==='submit' && listSort.order==='asc' ? '↑' : (listSort.key==='submit' && listSort.order==='desc' ? '↓' : '↕') }}</span></th>
+                  <th class="col-time sortable" @click="toggleListSort('handle')">最新处理时间<span class="sort-mark" :class="listSort.key==='handle' ? listSort.order : ''">{{ listSort.key==='handle' && listSort.order==='asc' ? '↑' : (listSort.key==='handle' && listSort.order==='desc' ? '↓' : '↕') }}</span></th>
                   <th class="col-first">首次响应时间</th>
                   <th class="col-remain">剩余时间</th>
                   <th class="col-role">反馈角色</th>
@@ -2121,6 +2136,8 @@
                   <td>{{ t.categoryL1 || t.category1 || '—' }}</td>
                   <td><span class="tag" :class="riskView(t.risk).cls" :title="t.risk">{{ riskView(t.risk).label }}</span></td>
                   <td>{{ feedbackStage(t) }}</td>
+                  <td class="time-text" :title="submitAt(t)">{{ submitAt(t) || '—' }}</td>
+                  <td class="time-text" :title="latestHandleAt(t)">{{ latestHandleAt(t) || '—' }}</td>
                   <td>
                     <span class="time-text" :class="{ overdue: firstResponseClock(t).overdue }" :title="firstResponseClock(t).title">{{ firstResponseClock(t).text }}</span>
                   </td>
@@ -3288,7 +3305,7 @@ new Vue({
         externalId: '', customerSubmitAt: '', customerName: '', customerId: '', account: '', originalText: '',
         attachments: [], productLine: '', ticketKind: '', title: '', problemType: '', priority: '', note: ''
       },
-      page: 'flow',
+      page: new URLSearchParams(location.search).get('page') === 'mine' ? 'mine' : 'flow',
       navOpen: false,
       currentUser: { name: '客服主管', account: '演示账号', phone: '13400007955' },
       staffRole: '客服主管',
@@ -3301,10 +3318,11 @@ new Vue({
       replyChannelOptions: ['电话', '短信', '邮箱', '企微'],
       staffSteps: ['待处理', '处理中', '待确认完结', '已完结'],
       current: {},
-      query: { channel: '', stage: '', categoryL1: '', categoryL2: '', department: '', leadId: '', customerId: '', customerType: '', businessType: '', ticketNo: '', product: '', urgency: '', feedbackRole: '', internalStatus: '', handler: '', overdue: '', customerStatus: '', firstResolved: '', satLevel: '' },
+      query: { channel: '', stage: '', categoryL1: '', categoryL2: '', department: '', leadId: '', customerId: '', customerType: '', businessType: '', ticketNo: '', product: '', urgency: '', feedbackRole: '', internalStatus: '', handler: '', overdue: '', customerStatus: '', firstResolved: '', satLevel: '', submitRange: null, handleRange: null },
       reissueFrom: null,
       reissue: { product: '', categoryL1: '', category2: '', detail: '' },
       listPage: 1,
+      listSort: { key: '', order: '' },
       myPage: 1,
       pageSize: 10,
       myQuery: { status: '', product: '', dates: null, keyword: '' },
@@ -3510,12 +3528,31 @@ new Vue({
         if (q.customerStatus && t.customerStatus !== q.customerStatus) return false;
         if (q.firstResolved && this.firstResolvedText(t) !== q.firstResolved) return false;
         if (q.satLevel && this.satLevel(t) !== q.satLevel) return false;
+        if (!this.inDateRange(this.submitAt(t), q.submitRange)) return false;
+        if (!this.inDateRange(this.latestHandleAt(t), q.handleRange)) return false;
         return true;
       });
     },
     pagedTickets() {
       const start = (this.listPage - 1) * this.pageSize;
-      return this.filteredTickets.slice(start, start + this.pageSize);
+      return this.sortedTickets.slice(start, start + this.pageSize);
+    },
+    sortedTickets() {
+      const rows = this.filteredTickets.slice();
+      const key = this.listSort.key;
+      const order = this.listSort.order;
+      if (!key || !order) return rows;
+      const value = ticket => key === 'submit' ? this.submitAt(ticket) : this.latestHandleAt(ticket);
+      rows.sort((a, b) => {
+        const left = value(a);
+        const right = value(b);
+        if (!left && !right) return 0;
+        if (!left) return 1;
+        if (!right) return -1;
+        const compared = left < right ? -1 : (left > right ? 1 : 0);
+        return order === 'asc' ? compared : -compared;
+      });
+      return rows;
     },
     myTickets() {
       return this.tickets.filter(t => t.submittedBy === this.currentUser.name).slice().sort((a, b) => {
@@ -3988,6 +4025,28 @@ new Vue({
       if (hours < 0) return '已超时 ' + Math.abs(hours) + ' 小时';
       return '剩余 ' + hours + ' 小时';
     },
+    submitAt(t) {
+      return (t && (t.reportedAt || t.createdAt)) || '';
+    },
+    latestHandleAt(t) {
+      if (!t) return '';
+      const times = [];
+      (t.logs || []).forEach(item => { if (item && item.time) times.push(String(item.time)); });
+      ['statusAt', 'closedAt', 'firstHandledAt', 'firstResponseAt'].forEach(key => {
+        if (t[key]) times.push(String(t[key]));
+      });
+      if (!times.length) return '';
+      times.sort();
+      return times[times.length - 1];
+    },
+    inDateRange(text, range) {
+      if (!range || !range.length || (!range[0] && !range[1])) return true;
+      const day = String(text || '').slice(0, 10);
+      if (!day) return false;
+      if (range[0] && day < range[0]) return false;
+      if (range[1] && day > range[1]) return false;
+      return true;
+    },
     parseTime(text) {
       const date = new Date(String(text || '').replace(/-/g, '/'));
       return isNaN(date.getTime()) ? null : date;
@@ -4361,8 +4420,14 @@ new Vue({
       this.showAiSummary = !this.showAiSummary;
     },
     doQuery() { this.listPage = 1; this.$message.success('已按条件筛选（原型本地过滤）'); },
+    toggleListSort(key) {
+      if (this.listSort.key !== key) this.listSort = { key: key, order: 'desc' };
+      else if (this.listSort.order === 'desc') this.listSort = { key: key, order: 'asc' };
+      else this.listSort = { key: '', order: '' };
+      this.listPage = 1;
+    },
     resetQuery() {
-      this.query = { channel: '', stage: '', categoryL1: '', categoryL2: '', department: '', leadId: '', customerId: '', customerType: '', businessType: '', ticketNo: '', product: '', urgency: '', feedbackRole: '', internalStatus: '', handler: '', overdue: '', customerStatus: '', firstResolved: '', satLevel: '' };
+      this.query = { channel: '', stage: '', categoryL1: '', categoryL2: '', department: '', leadId: '', customerId: '', customerType: '', businessType: '', ticketNo: '', product: '', urgency: '', feedbackRole: '', internalStatus: '', handler: '', overdue: '', customerStatus: '', firstResolved: '', satLevel: '', submitRange: null, handleRange: null };
       this.listPage = 1;
     },
     nowText() {
