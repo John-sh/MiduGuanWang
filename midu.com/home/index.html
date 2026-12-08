@@ -77713,9 +77713,10 @@ AI快速写作则主打高效，用户输入指令及材料后，系统智能解
 .md-account-detail>li.md-password-row{justify-content:flex-start}
 .md-cancel-account{margin-left:auto;border:1px solid #d9e1ea;border-radius:6px;padding:4px 10px;font-size:12px;line-height:1.4;color:#5b6675;background:#fff;text-decoration:none;white-space:nowrap}
 .md-cancel-account:hover{border-color:#00a0df;color:#00a0df}
-.md-header-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 12px;padding:0;border:0;border-radius:50%;background:#00a0df;color:#fff;cursor:pointer;vertical-align:middle;flex:none}
-.md-header-bell:hover{background:#0090c8}
-.md-header-bell svg{display:block;width:26px;height:26px}
+.md-header-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 4px 0 0;padding:0;border:0;border-radius:0;background:transparent;color:#fff;cursor:pointer;vertical-align:middle;flex:none}
+.md-header-bell:hover{background:transparent;color:#00a0df}
+.header .contentLeft{display:flex;align-items:center}
+.md-header-bell svg{display:block;width:36px;height:36px}
 .md-header-bell__dot{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#ff4d4f;box-shadow:0 0 0 1.5px #1b2434}
 
 .c-right>.user{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:16px!important;border-radius:12px!important;box-shadow:0 1px 3px rgba(20,40,80,.08)}
@@ -77839,7 +77840,7 @@ AI快速写作则主打高效，用户输入指令及材料后，系统智能解
   <div class="md-nt-page">
     <div class="md-crumb"><a id="mdBackConsole">控制台</a> / <span>消息通知</span></div>
     <div class="md-phead">
-      <div><h1>消息通知</h1><p>试用权益、订单开票、意见反馈与产品动态，都会在这里集中同步</p></div>
+      <div><h1>消息通知</h1><p>产品更新、客户反馈完结和订单开票进度，都会在这里同步</p></div>
       <span class="md-hstat" id="mdHstat">未读 <b id="mdHeadUnread">0</b> 条</span>
     </div>
     <div class="md-layout">
@@ -77858,26 +77859,23 @@ AI快速写作则主打高效，用户输入指令及材料后，系统智能解
   var UNREAD0={1:1,2:1,3:1}, READ={}, filter="all", openId=null;
   try{JSON.parse(localStorage.getItem("md-notice-read-v2")||"[]").forEach(function(id){READ[id]=1;});}catch(e){}
   function saveRead(){try{localStorage.setItem("md-notice-read-v2", JSON.stringify(Object.keys(READ)));}catch(e){}}
-  var CATS=[{k:"all",n:"全部通知"},{k:"unread",n:"未读"},{k:"trial",n:"试用权益"},{k:"order",n:"订单与开票"},{k:"feedback",n:"意见反馈"},{k:"product",n:"产品更新"}];
-  var GROUPS=[
-    {label:"今天 · 11 月 30 日",items:[
-      {id:1,cat:"trial",title:"试用权益即将到期",time:"10 分钟前",desc:"您的【校对通】【试用】权益将于【2026-12-01 24:00】到期。",detail:"您的【校对通】【试用】权益将于【2026-12-01 24:00】到期。到期后将恢复为体验版权益。",meta:[],act:"",href:"https://www.midu.com/jdt-pro"},
-      {id:2,cat:"order",title:"订单与发票进入更新",time:"2 小时前",desc:"您的订单开票已完成，发票已发送到您的邮箱。",detail:"您的订单开票已完成，发票已发送到您的邮箱。",meta:[["订单号","MD202608160008"],["金额","¥12,800"],["状态","已开票"]],act:"",href:"./orders/?module=invoice"}
-    ]},
-    {label:"昨天 · 11 月 29 日",items:[
-      {id:3,cat:"feedback",title:"意见反馈处理进展",time:"昨天 14:20",desc:"您提交的意见我们已收到，处理进展将在这里同步",detail:"您提交的反馈已进入处理流程，有结论后会在这里同步处理结果。",meta:[["反馈编号","FB20261129003"],["状态","处理中"]],act:"查看详情",href:"http://127.0.0.1:8765/ticket.html?page=mine"},
-      {id:4,cat:"product",title:"产品更新 · 文修大模型 V5.0 上线",time:"昨天 09:05",desc:"差错检出率提升 10%，新增教辅场景专项校对能力",detail:"文修大模型 V5.0 已上线，校对通智能体 2.0 已同步升级。",meta:[["涉及产品","校对通"],["版本","V5.0"]],act:"查看更新说明",href:"https://www.midu.com/home/notice/productUpdate"}
-    ]},
-    {label:"更早",items:[
-      {id:5,cat:"order",title:"电子发票已开具",time:"11-25",desc:"订单 MD20260715001 的电子发票已生成，可前往下载",detail:"电子发票已开具，可在「订单与发票」页面下载 PDF。",meta:[["订单号","MD20260715001"],["状态","已开具"]],act:"下载发票",href:"./orders/"},
-      {id:6,cat:"trial",title:"试用权益已开通",time:"11-24",desc:"模力通 3 天体验已开通，可直接进入产品使用",detail:"您申请的「模力通」3 天体验已开通。",meta:[["产品","模力通"],["体验期","3 天"]],act:"去使用",href:""},
-      {id:7,cat:"feedback",title:"意见反馈已回复",time:"11-22",desc:"您反馈的「文档资料不好找」已有处理结果",detail:"文档中心已按公司介绍与产品资料重新组织。",meta:[["反馈编号","FB20261118007"],["状态","已回复"]],act:"查看详情",href:"http://127.0.0.1:8765/ticket.html?page=mine"},
-      {id:8,cat:"product",title:"产品更新 · 校对通智能体 2.0",time:"11-20",desc:"一句话跑通审校全流程，支持多文档批量校对",detail:"校对通智能体升级至 2.0，支持一句话下达审校任务。",meta:[["涉及产品","校对通"],["版本","智能体 2.0"]],act:"查看更新说明",href:"https://www.midu.com/home/notice/productUpdate"},
-      {id:9,cat:"order",title:"订单支付成功",time:"11-18",desc:"订单 MD20260715001 支付完成，等待开票",detail:"订单已支付成功，金额 ¥12,800。开票完成后会另行通知。",meta:[["订单号","MD20260715001"],["金额","¥12,800"],["状态","已支付"]],act:"查看订单",href:"./orders/"},
-      {id:10,cat:"trial",title:"试用权益到期提醒",time:"11-15",desc:"舆情通体验已到期，历史监测方案仍可查看",detail:"「舆情通」体验权益已到期，历史数据仍可查看。",meta:[["产品","舆情通"],["到期时间","2026-11-15"]],act:"联系商务",href:""}
-    ]}
-  ];
-  function items(){return GROUPS.reduce(function(a,g){return a.concat(g.items);},[]);}
+  var CATS=[{k:"all",n:"全部通知"},{k:"unread",n:"未读"},{k:"product",n:"产品更新"},{k:"feedback",n:"客户反馈"},{k:"order",n:"订单与开票"}];
+    var GROUPS=[
+      {label:"今天 · 11 月 30 日",items:[
+        {id:2,cat:"order",title:"订单与发票进度",time:"2 小时前",desc:"您的订单开票已完成，发票已发送到您的邮箱。",detail:"您的订单开票已完成，发票已发送到您的邮箱。",meta:[["订单号","MD202608160008"],["金额","¥12,800"],["状态","已开票"]],act:"",href:"./orders/?module=invoice"}
+      ]},
+      {label:"昨天 · 11 月 29 日",items:[
+        {id:3,cat:"feedback",title:"客户反馈已完结",time:"昨天 14:20",desc:"您反馈的问题已处理完成，可查看完结结果",detail:"您提交的意见反馈已完结，处理结果可在「我的反馈」查看。",meta:[["反馈编号","FB20261129003"],["状态","已完结"]],act:"查看详情",href:"http://127.0.0.1:8765/ticket.html?page=mine"},
+        {id:4,cat:"product",title:"产品更新 · 文修大模型 V5.0 上线",time:"昨天 09:05",desc:"差错检出率提升 10%，新增教辅场景专项校对能力",detail:"文修大模型 V5.0 已上线，校对通智能体 2.0 已同步升级。",meta:[["涉及产品","校对通"],["版本","V5.0"]],act:"查看更新说明",href:"https://www.midu.com/home/notice/productUpdate"}
+      ]},
+      {label:"更早",items:[
+        {id:5,cat:"order",title:"订单与发票进度",time:"11-25",desc:"您的订单开票已完成，发票已发送到您的邮箱。",detail:"您的订单开票已完成，发票已发送到您的邮箱。",meta:[["订单号","MD20260715001"],["金额","¥12,800"],["状态","已开票"]],act:"",href:"./orders/?module=invoice"},
+        {id:7,cat:"feedback",title:"客户反馈已完结",time:"11-22",desc:"您反馈的「文档资料不好找」已处理完成",detail:"文档中心已按公司介绍与产品资料重新组织，该反馈已完结。",meta:[["反馈编号","FB20261118007"],["状态","已完结"]],act:"查看详情",href:"http://127.0.0.1:8765/ticket.html?page=mine"},
+        {id:8,cat:"product",title:"产品更新 · 校对通智能体 2.0",time:"11-20",desc:"一句话跑通审校全流程，支持多文档批量校对",detail:"校对通智能体升级至 2.0，支持一句话下达审校任务。",meta:[["涉及产品","校对通"],["版本","智能体 2.0"]],act:"查看更新说明",href:"https://www.midu.com/home/notice/productUpdate"},
+        {id:9,cat:"order",title:"订单与发票进度",time:"11-18",desc:"您的订单正在开票，完成后发票将发送到您的邮箱。",detail:"您的订单正在开票，完成后发票将发送到您的邮箱。",meta:[["订单号","MD20260715001"],["金额","¥12,800"],["状态","开票中"]],act:"",href:"./orders/?module=invoice"}
+      ]}
+    ];
+    function items(){return GROUPS.reduce(function(a,g){return a.concat(g.items);},[]);}
   function unread(it){return UNREAD0[it.id]&&!READ[it.id];}
   function unreadCount(){return items().filter(unread).length;}
   function catCount(k){if(k==="all")return items().length;if(k==="unread")return unreadCount();return items().filter(function(i){return i.cat===k;}).length;}
@@ -77890,7 +77888,9 @@ AI快速写作则主打高效，用户输入指令及材料后，系统智能解
     var list=document.getElementById("mdNpList");
     if(list) list.innerHTML=items().slice(0,5).map(function(it){
       var u=unread(it);
-      return '<div class="md-nitem '+(u?"unread":"")+(it.cat==="trial"?" md-static":"")+'" data-id="'+it.id+'"><span class="md-ndot '+(u?"":"read")+'"></span><div><div class="md-ntitle"><span>'+esc(it.title)+'</span><time class="md-ntime">'+esc(it.time)+'</time></div><div class="md-ndesc">'+esc(it.desc)+'</div></div></div>';
+      var body=it.cat==="order"?it.detail:it.desc;
+      var meta=it.cat==="order"&&it.meta&&it.meta.length?'<div class="md-ndesc">'+esc(it.meta.map(function(m){return m[0]+"："+m[1];}).join("；"))+'</div>':"";
+      return '<div class="md-nitem '+(u?"unread":"")+(it.cat==="trial"?" md-static":"")+'" data-id="'+it.id+'"><span class="md-ndot '+(u?"":"read")+'"></span><div><div class="md-ntitle"><span>'+esc(it.title)+'</span><time class="md-ntime">'+esc(it.time)+'</time></div><div class="md-ndesc">'+esc(body)+'</div>'+meta+'</div></div>';
     }).join("");
   }
   function renderPage(){
@@ -77947,8 +77947,8 @@ AI快速写作则主打高效，用户输入指令及材料后，系统智能解
   function ensureHeaderBell(){
     var login=document.querySelector(".contentRight .loginContent");
     if(!login) return;
-    var anchor=login.querySelector("midu-header-user");
-    if(!anchor && !login.querySelector("midu-menu-more, .menu-v2-more")) return;
+    var grid=login.querySelector("midu-menu-more, .menu-v2-more");
+    if(!grid && !login.querySelector("midu-header-user")) return;
     var bell=document.getElementById("mdHeaderBell");
     if(!bell){
       bell=document.createElement("button");
@@ -77957,7 +77957,7 @@ AI快速写作则主打高效，用户输入指令及材料后，系统智能解
       bell.className="md-header-bell";
       bell.setAttribute("aria-label","消息通知");
       bell.title="消息通知";
-      bell.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 16.5h11L16 15V11a4 4 0 1 0-8 0v4z"/><path d="M10 16.5a2 2 0 0 0 4 0"/></svg><span class="md-header-bell__dot" hidden></span>';
+      bell.innerHTML='<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 16.5h11L16 15V11a4 4 0 1 0-8 0v4z"/><path d="M10 16.5a2 2 0 0 0 4 0"/></svg><span class="md-header-bell__dot" hidden></span>';
     }
     if(bell.dataset.bound!=="1"){
       bell.dataset.bound="1";
@@ -77968,9 +77968,9 @@ AI快速写作则主打高效，用户输入指令及材料后，系统智能解
           refreshBar();
           var r=bell.getBoundingClientRect();
           var width=Math.min(400, window.innerWidth-24);
-          var left=Math.max(12, Math.min(r.right-width, window.innerWidth-width-12));
+          var popLeft=Math.max(12, Math.min(r.right-width, window.innerWidth-width-12));
           panel.style.width=width+"px";
-          panel.style.left=left+"px";
+          panel.style.left=popLeft+"px";
           panel.style.right="auto";
           panel.style.top=(r.bottom+8)+"px";
           panel.classList.remove("hidden");
@@ -77979,10 +77979,10 @@ AI快速写作则主打高效，用户输入指令及材料后，系统智能解
         }
       });
     }
-    if(anchor){
-      if(bell.parentNode!==login || bell.nextElementSibling!==anchor) login.insertBefore(bell, anchor);
+    if(grid){
+      if(bell.parentNode!==login || bell.nextElementSibling!==grid) login.insertBefore(bell, grid);
     }else if(bell.parentNode!==login){
-      login.appendChild(bell);
+      login.insertBefore(bell, login.firstChild);
     }
     var dot=bell.querySelector(".md-header-bell__dot");
     if(dot){var hide=unreadCount()===0; if(dot.hidden!==hide) dot.hidden=hide;}
