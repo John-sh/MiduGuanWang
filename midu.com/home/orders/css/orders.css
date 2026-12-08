@@ -38,8 +38,16 @@ a { color: var(--blue); text-decoration: none; }
 .md-cnav-bell{position:relative;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:transparent;text-decoration:none}
 .md-cnav-bell:hover{color:#00a0df}
 .md-cnav-bell svg{width:36px;height:36px}
-.md-cnav-btn{width:36px;height:36px;border:0;border-radius:50%;background:#00a0df;color:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.md-cnav-btn{width:36px;height:36px;border:0;border-radius:50%;background:#00a0df;color:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.md-cnav-btn svg{width:22px;height:22px;display:block}
 .md-cnav-btn:hover{background:#0090c8;color:#fff}
+.md-cnav-grid{position:relative}
+.md-cnav-pop{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:420px;flex-wrap:wrap;background:#fff;border-radius:10px;box-shadow:0 16px 48px rgba(12,35,60,.18);padding:20px 12px 8px}
+.md-cnav-pop::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+.md-cnav-grid:hover .md-cnav-pop,.md-cnav-grid:focus-within .md-cnav-pop{display:flex}
+.md-cnav-pop a{width:33.33%;display:flex;flex-direction:column;align-items:center;margin-bottom:16px;color:#1c2330;text-decoration:none;font-size:13px;line-height:1.4}
+.md-cnav-pop img{width:48px;height:48px;object-fit:contain;margin-bottom:6px}
+.md-cnav-pop a:hover{color:#00a0df}
 .md-cnav-avatar{width:36px;height:36px;border-radius:50%;background:#00a0df;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
 
 .console-header {

@@ -7,7 +7,7 @@
   <style>
     *{box-sizing:border-box}
     body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f7fa;color:#1c2330}
-    .md-cnav{position:sticky;top:0;z-index:2000;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#1b2434;box-sizing:border-box}.md-cnav-logo img{height:30px;display:block}.md-cnav-left{display:flex;align-items:center;gap:16px}.md-cnav-tools{display:flex;align-items:center;gap:12px;margin-left:auto}.md-cnav-bell{position:relative;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:transparent;text-decoration:none}.md-cnav-bell:hover{color:#00a0df}.md-cnav-bell svg{width:36px;height:36px}.md-cnav-btn{width:36px;height:36px;border:0;border-radius:50%;background:#00a0df;color:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.md-cnav-btn:hover{background:#0090c8}.md-cnav-avatar{width:36px;height:36px;border-radius:50%;background:#00a0df;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;line-height:1}
+    .md-cnav{position:sticky;top:0;z-index:2000;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#1b2434;box-sizing:border-box}.md-cnav-logo img{height:30px;display:block}.md-cnav-left{display:flex;align-items:center;gap:16px}.md-cnav-tools{display:flex;align-items:center;gap:12px;margin-left:auto}.md-cnav-bell{position:relative;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:transparent;text-decoration:none}.md-cnav-bell:hover{color:#00a0df}.md-cnav-bell svg{width:36px;height:36px}.md-cnav-btn svg{width:22px;height:22px;display:block}.md-cnav-btn{width:36px;height:36px;border:0;border-radius:50%;background:#00a0df;color:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.md-cnav-btn:hover{background:#0090c8}.md-cnav-grid{position:relative}.md-cnav-pop{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:420px;flex-wrap:wrap;background:#fff;border-radius:10px;box-shadow:0 16px 48px rgba(12,35,60,.18);padding:20px 12px 8px}.md-cnav-pop::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}.md-cnav-grid:hover .md-cnav-pop,.md-cnav-grid:focus-within .md-cnav-pop{display:flex}.md-cnav-pop a{width:33.33%;display:flex;flex-direction:column;align-items:center;margin-bottom:16px;color:#1c2330;text-decoration:none;font-size:13px;line-height:1.4}.md-cnav-pop img{width:48px;height:48px;object-fit:contain;margin-bottom:6px}.md-cnav-pop a:hover{color:#00a0df}.md-cnav-avatar{width:36px;height:36px;border-radius:50%;background:#00a0df;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;line-height:1}
     .md-nt-page{max-width:1120px;margin:0 auto;padding:20px 24px 48px}
     .md-crumb{font-size:12px;color:#8b95a4;margin-bottom:14px}
     .md-crumb a{color:#5b6675;text-decoration:none}
@@ -61,7 +61,7 @@
   </style>
 </head>
 <body>
-  <header class="md-cnav"><a class="md-cnav-logo" href="./" aria-label="控制台"><img src="./控制台-蜜度midu_files/20260306104823862_4790.png" alt="蜜度"></a><div class="md-cnav-tools"><a class="md-cnav-btn" href="./" aria-label="产品导航" title="产品导航"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></svg></a><span class="md-cnav-avatar" title="个人中心">上</span></div></header>
+  <header class="md-cnav"><a class="md-cnav-logo" href="./" aria-label="控制台"><img src="./控制台-蜜度midu_files/20260306104823862_4790.png" alt="蜜度"></a><div class="md-cnav-tools"><div class="md-cnav-grid" data-console="./"><button type="button" class="md-cnav-btn" aria-label="产品导航" title="产品导航"><svg viewBox="0 0 1024 1024" width="22" height="22" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M785.066667 716.8a68.266667 68.266667 0 1 0 0 136.533333 68.266667 68.266667 0 0 0 0-136.533333zM238.933333 443.733333a68.266667 68.266667 0 1 0 0 136.533334 68.266667 68.266667 0 0 0 0-136.533334zM785.066667 170.666667a68.266667 68.266667 0 1 0 0 136.533333 68.266667 68.266667 0 0 0 0-136.533333zM512 170.666667c-18.986667 0-36.138667 7.722667-48.384 20.309333-22.101333 17.28-53.717333 28.074667-88.149333 28.074667-36.266667 0-68.864-11.946667-91.093334-30.890667l1.066667 0.810667A68.266667 68.266667 0 1 0 238.933333 307.2c17.493333 0 33.408-6.570667 45.44-17.152l6.954667-5.461333c21.845333-15.701333 51.498667-25.386667 84.138667-25.386667 32.64 0 62.805333 9.685333 84.608 25.386667l4.437333 3.413333A68.266667 68.266667 0 1 0 512 170.666667zM785.066667 443.733333c-18.986667 0-36.138667 7.722667-48.384 20.309334-22.101333 17.28-53.717333 28.074667-88.149334 28.074666-36.266667 0-68.864-11.946667-91.093333-30.890666l1.066667 0.810666A68.266667 68.266667 0 1 0 512 580.266667c17.493333 0 33.408-6.570667 45.44-17.152l6.954667-5.461334c21.845333-15.701333 51.498667-25.386667 84.138666-25.386666 32.64 0 62.805333 9.685333 84.608 25.386666l4.437334 3.413334A68.266667 68.266667 0 1 0 785.066667 443.733333zM512 716.8c-18.986667 0-36.138667 7.722667-48.384 20.309333-22.101333 17.28-53.717333 28.074667-88.149333 28.074667-36.266667 0-68.864-11.946667-91.093334-30.890667l1.066667 0.810667A68.266667 68.266667 0 1 0 238.933333 853.333333c17.493333 0 33.408-6.570667 45.44-17.152l6.954667-5.461333c21.845333-15.701333 51.498667-25.386667 84.138667-25.386667 32.64 0 62.805333 9.685333 84.608 25.386667l4.437333 3.413333A68.266667 68.266667 0 1 0 512 716.8z" ></path></svg></button></div><span class="md-cnav-avatar" title="个人中心">上</span></div></header>
   <div class="md-nt-page">
     <div class="md-crumb"><a href="./">控制台</a> / <span>消息通知</span></div>
     <div class="md-phead">
@@ -86,17 +86,17 @@
     var CATS=[{k:"all",n:"全部通知"},{k:"unread",n:"未读"},{k:"product",n:"产品更新"},{k:"feedback",n:"客户反馈"},{k:"order",n:"订单与开票"}];
     var GROUPS=[
       {label:"今天 · 11 月 30 日",items:[
-        {id:2,cat:"order",title:"订单与发票进度",time:"2 小时前",desc:"您的订单开票已完成，发票已发送到您的邮箱。",detail:"您的订单开票已完成，发票已发送到您的邮箱。",meta:[["订单号","MD202608160008"],["金额","¥12,800"],["状态","已开票"]],act:"",href:"./orders/?module=invoice"}
+        {id:2,cat:"order",title:"订单与发票进度更新",time:"2 小时前",desc:"您的订单开票已完成，发票已发送到您的邮箱。",detail:"您的订单开票已完成，发票已发送到您的邮箱。",meta:[["订单号","MD202608160008"],["金额","¥12,800"],["状态","已开票"]],act:"",href:"./orders/?module=invoice"}
       ]},
       {label:"昨天 · 11 月 29 日",items:[
         {id:3,cat:"feedback",title:"客户反馈已完结",time:"昨天 14:20",desc:"您反馈的问题已处理完成，可查看完结结果",detail:"您提交的意见反馈已完结，处理结果可在「我的反馈」查看。",meta:[["反馈编号","FB20261129003"],["状态","已完结"]],act:"查看详情",href:"http://127.0.0.1:8765/ticket.html?page=mine"},
         {id:4,cat:"product",title:"产品更新 · 文修大模型 V5.0 上线",time:"昨天 09:05",desc:"差错检出率提升 10%，新增教辅场景专项校对能力",detail:"文修大模型 V5.0 已上线，校对通智能体 2.0 已同步升级。",meta:[["涉及产品","校对通"],["版本","V5.0"]],act:"查看更新说明",href:"https://www.midu.com/home/notice/productUpdate"}
       ]},
       {label:"更早",items:[
-        {id:5,cat:"order",title:"订单与发票进度",time:"11-25",desc:"您的订单开票已完成，发票已发送到您的邮箱。",detail:"您的订单开票已完成，发票已发送到您的邮箱。",meta:[["订单号","MD20260715001"],["金额","¥12,800"],["状态","已开票"]],act:"",href:"./orders/?module=invoice"},
+        {id:5,cat:"order",title:"订单与发票进度更新",time:"11-25",desc:"您的订单开票已完成，发票已发送到您的邮箱。",detail:"您的订单开票已完成，发票已发送到您的邮箱。",meta:[["订单号","MD20260715001"],["金额","¥12,800"],["状态","已开票"]],act:"",href:"./orders/?module=invoice"},
         {id:7,cat:"feedback",title:"客户反馈已完结",time:"11-22",desc:"您反馈的「文档资料不好找」已处理完成",detail:"文档中心已按公司介绍与产品资料重新组织，该反馈已完结。",meta:[["反馈编号","FB20261118007"],["状态","已完结"]],act:"查看详情",href:"http://127.0.0.1:8765/ticket.html?page=mine"},
         {id:8,cat:"product",title:"产品更新 · 校对通智能体 2.0",time:"11-20",desc:"一句话跑通审校全流程，支持多文档批量校对",detail:"校对通智能体升级至 2.0，支持一句话下达审校任务。",meta:[["涉及产品","校对通"],["版本","智能体 2.0"]],act:"查看更新说明",href:"https://www.midu.com/home/notice/productUpdate"},
-        {id:9,cat:"order",title:"订单与发票进度",time:"11-18",desc:"您的订单正在开票，完成后发票将发送到您的邮箱。",detail:"您的订单正在开票，完成后发票将发送到您的邮箱。",meta:[["订单号","MD20260715001"],["金额","¥12,800"],["状态","开票中"]],act:"",href:"./orders/?module=invoice"}
+        {id:9,cat:"order",title:"订单与发票进度更新",time:"11-18",desc:"您的订单正在开票，完成后发票将发送到您的邮箱。",detail:"您的订单正在开票，完成后发票将发送到您的邮箱。",meta:[["订单号","MD20260715001"],["金额","¥12,800"],["状态","开票中"]],act:"",href:"./orders/?module=invoice"}
       ]}
     ];
     function items(){return GROUPS.reduce(function(a,g){return a.concat(g.items);},[]);}
@@ -172,5 +172,5 @@
     renderPage();
   })();
   </script>
-</body>
+<script src="./cnav-grid.js"></script></body>
 </html>
