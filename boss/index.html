@@ -886,7 +886,7 @@
                         <el-button type="text" @click="openCustDetail(row)">详情</el-button>
                         <el-button type="text" @click="openCustTag(row)">打标签</el-button>
                         <el-button type="text" :disabled="!!row.formNo" @click="openCustConvert(row)">转表单</el-button>
-                        <el-button type="text" @click="openCustRemark(row)">写备注</el-button>
+                        <el-button type="text" @click="openCustRemark(row)">备注</el-button>
                       </div>
                     </td>
                   </tr>
@@ -1683,9 +1683,9 @@
     </span>
   </el-dialog>
 
-  <el-dialog title="写备注" :visible.sync="custRemarkVisible" width="520px" append-to-body :close-on-click-modal="false">
+  <el-dialog title="备注" :visible.sync="custRemarkVisible" width="520px" append-to-body :close-on-click-modal="false">
     <p style="margin:0 0 12px;color:#606266;font-size:13px;">{{ custActionRow.name || custActionRow.nickname || custActionRow.mobile || '-' }}</p>
-    <el-input type="textarea" v-model="custRemarkDraft" :rows="5" placeholder="请输入备注" maxlength="200" show-word-limit />
+    <el-input type="textarea" v-model="custRemarkDraft" :rows="5" placeholder="请输入备注" maxlength="200" show-word-limit></el-input>
     <span slot="footer">
       <el-button @click="custRemarkVisible = false">取消</el-button>
       <el-button type="primary" @click="saveCustRemark">保存</el-button>
